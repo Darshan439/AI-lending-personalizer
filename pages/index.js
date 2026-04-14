@@ -1,78 +1,253 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { useState } from "react";
 
 export default function Home() {
+  const [url, setUrl] = useState("");
+  const [adText, setAdText] = useState("");
+  const [result, setResult] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!url || !adText) {
+      alert("Please enter both URL and Ad Text");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const res = await fetch("/api/personalize", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ url, adText }),
+      });
+
+      const data = await res.json();
+
+      setResult(
+        data.personalized ||
+          "<html><body><h2>No preview available</h2></body></html>"
+      );
+    } catch (error) {
+      console.error("Frontend Error:", error);
+
+      setResult(`
+        <html>
+          <body style="background:white;color:black;padding:20px;">
+            <h2>Error loading preview</h2>
+          </body>
+        </html>
+      `);
+    }
+
+    setLoading(false);
+  };
+
   return (
     <div
-      className={`${geistSans.className} ${geistMono.className} flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black`}
+      style={{
+        minHeight: "100vh",
+        background: "#f4f6f8", // 
+        fontFamily: "Arial",
+      }}
     >
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+      {/* HEADER */}
+      <div
+        style={{
+          background: "#111",
+          color: "white",
+          padding: "15px 30px",
+          fontWeight: "bold",
+          fontSize: "18px",
+        }}
+      >
+        AI Personalizer
+      </div>
+
+      {/* MAIN */}
+      <div
+        style={{
+          maxWidth: "900px",
+          margin: "40px auto",
+          background: "white",
+          padding: "30px",
+          borderRadius: "12px",
+          boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
+        }}
+      >
+        <h1 style={{ marginBottom: 5 }}>
+          Landing Page Personalizer 🚀
+        </h1>
+
+        <p style={{ color: "#555", marginBottom: 10, fontSize: "14px" }}>
+          Enter a URL and ad text to dynamically personalize an existing page.
+        </p>
+
+      
+        <p
+          style={{
+            fontSize: "14px",
+            color: "#444",
+            marginBottom: 20,
+            fontWeight: "500",
+          }}
+        >
+          This system applies rule-based personalization aligned with ad intent and CRO principles.
+        </p>
+
+        {/* URL INPUT */}
+        <label
+          style={{
+            fontSize: "14px",
+            fontWeight: "600",
+            color: "#222",
+          }}
+        >
+          Landing Page URL
+        </label>
+
+        <input
+          type="text"
+          placeholder="https://books.toscrape.com"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          style={inputStyle}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the index.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+        {/* AD TEXT INPUT */}
+        <label
+          style={{
+            fontSize: "14px",
+            fontWeight: "600",
+            color: "#222",
+          }}
+        >
+          Ad Creative Text
+        </label>
+
+        <input
+          type="text"
+          placeholder="50% OFF Books Today"
+          value={adText}
+          onChange={(e) => setAdText(e.target.value)}
+          style={inputStyle}
+        />
+
+        {/*  FIXED CHIPS */}
+        <div style={{ marginBottom: 15 }}>
+          <span
+            style={{
+              fontSize: "13px",
+              color: "#444",
+              fontWeight: "500",
+            }}
+          >
+            Try:
+          </span>
+
+          <button
+            onClick={() => setAdText("50% OFF Books Today")}
+            style={chipStyle}
+          >
+            50% OFF
+          </button>
+
+          <button
+            onClick={() => setAdText("Free books for you")}
+            style={chipStyle}
+          >
+            Free Offer
+          </button>
+
+          <button
+            onClick={() => setAdText("New arrivals in books")}
+            style={chipStyle}
+          >
+            New Arrivals
+          </button>
+        </div>
+
+        {/* BUTTON */}
+        <button onClick={handleSubmit} disabled={loading} style={buttonStyle}>
+          {loading ? "Generating..." : "Generate Personalized Page"}
+        </button>
+
+        {/* LOADING */}
+        {loading && (
+          <p style={{ marginTop: 10, color: "#666" }}>
+            🔄 Analyzing page + applying personalization...
           </p>
+        )}
+
+        {/* DIVIDER */}
+        <hr style={dividerStyle} />
+
+        {/* PREVIEW HEADER */}
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <h3>Preview</h3>
+          <span style={{ fontSize: "12px", color: "#666" }}>
+            Live personalized output
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs/pages/getting-started?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+
+        {/* PREVIEW */}
+        <iframe
+          key={result}
+          srcDoc={result || "<h2>Preview will appear here</h2>"}
+          style={iframeStyle}
+        />
+      </div>
     </div>
   );
 }
+
+
+const inputStyle = {
+  width: "100%",
+  padding: "14px",
+  marginTop: "6px",
+  marginBottom: "12px",
+  borderRadius: "8px",
+  border: "1px solid #ccc",
+  fontSize: "14px",
+  color: "#000",
+  backgroundColor: "#fff",
+};
+
+const buttonStyle = {
+  width: "100%",
+  padding: "14px",
+  background: "linear-gradient(90deg,#ff4d4d,#ff6a6a)",
+  color: "white",
+  border: "none",
+  borderRadius: "8px",
+  fontSize: "16px",
+  cursor: "pointer",
+};
+
+const dividerStyle = {
+  margin: "25px 0",
+  border: "none",
+  borderTop: "1px solid #eee",
+};
+
+const iframeStyle = {
+  width: "100%",
+  height: "650px",
+  border: "1px solid #eee",
+  borderRadius: "10px",
+  background: "white",
+};
+
+const chipStyle = {
+  marginLeft: "8px",
+  padding: "6px 12px",
+  borderRadius: "6px",
+  border: "1px solid #ccc",
+  background: "#ffffff",
+  cursor: "pointer",
+  fontSize: "13px",
+  fontWeight: "500",
+  color: "#333",
+};
